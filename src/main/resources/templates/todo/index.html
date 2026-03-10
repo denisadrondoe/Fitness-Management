@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>ToDo List - GymFlow</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Particles background */
+        body::before {
+            content: '';
+            position: fixed;
+            width: 100%; height: 100%;
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px, 80px 80px;
+            animation: floatBackground 20s linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes floatBackground {
+            from { transform: translateY(0); }
+            to { transform: translateY(-100px); }
+        }
+
+        .todo-container {
+            max-width: 900px;
+            margin: auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .todo-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 30px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.6s ease-out;
+            overflow: hidden;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .todo-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 2rem;
+        }
+
+        .list-group-item {
+            border: none;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px !important;
+            margin-bottom: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .list-group-item:hover { transform: translateX(5px); }
+
+        .task-description { font-size: 1.1rem; font-weight: 600; color: #1f2937; }
+        .task-completed { color: #10b981 !important; text-decoration: line-through; opacity: 0.7; }
+
+        .btn-pink {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white; border-radius: 50px; border: none; padding: 12px 25px; font-weight: 700;
+        }
+
+        /* Modal Customization for perfect focus */
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+            background: white !important; /* Fundal solid pentru a evita bug-uri de focus */
+        }
+
+        .modal-edit-header { background: #ffc107; color: #000; font-weight: bold; border-radius: 20px 20px 0 0; }
+        .modal-delete-header { background: #dc3545; color: #fff; font-weight: bold; border-radius: 20px 20px 0 0; }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{navbar :: navbar(member=${member})}"></div>
+
+<div class="container py-5 todo-container">
+    <div class="todo-card">
+        <div class="todo-header">✨ Planificatorul Tău Zilnic ✨</div>
+
+        <div class="p-4">
+            <form th:action="@{/member/todo/add}" method="post" class="mb-5">
+                <div class="input-group input-group-lg">
+                    <input type="text" class="form-control" placeholder="Adaugă un task nou..." name="description" required>
+                    <button class="btn btn-pink ms-3" type="submit">➕ Adaugă</button>
+                </div>
+            </form>
+
+            <div th:if="${todos.isEmpty()}" class="alert alert-info text-center">
+                🎉 Ești la zi cu tot! 🎉
+            </div>
+
+            <ul class="list-group list-group-flush" th:unless="${todos.isEmpty()}">
+                <li th:each="t : ${todos}" class="list-group-item d-flex justify-content-between align-items-center">
+
+                    <div class="flex-grow-1">
+                        <div class="task-description"
+                             th:classappend="${t.completed ? 'task-completed' : ''}"
+                             th:text="${t.description}">
+                        </div>
+                    </div>
+
+                    <div class="ms-3 btn-group">
+                        <form th:action="@{/member/todo/complete}" method="post" th:if="${!t.completed}">
+                            <input type="hidden" name="todoId" th:value="${t.id}">
+                            <button class="btn btn-outline-success btn-sm">✔️</button>
+                        </form>
+
+                        <button type="button" class="btn btn-outline-warning btn-sm ms-2"
+                                data-bs-toggle="modal"
+                                th:data-bs-target="'#editModal' + ${t.id}">
+                            ✏️
+                        </button>
+
+                        <button class="btn btn-outline-danger btn-sm ms-2"
+                                onclick="confirmDelete(this)"
+                                th:data-todo-id="${t.id}"
+                                th:data-member-id="${memberId}">
+                            🗑️
+                        </button>
+                    </div>
+                </li>
+            </ul>
+
+            <a th:href="@{/member/dashboard}" class="btn btn-light mt-4">← Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<div th:each="t : ${todos}">
+    <div class="modal fade" th:id="'editModal' + ${t.id}" tabindex="-1" aria-hidden="true" data-bs-focus="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header modal-edit-header">
+                    <h5 class="modal-title">✏️ Editează Task-ul</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/member/todo/edit}" method="post">
+                    <div class="modal-body text-start">
+                        <input type="hidden" name="todoId" th:value="${t.id}" />
+                        <div class="mb-3">
+                            <label class="form-label text-dark fw-bold">Descriere nouă:</label>
+                            <input type="text" name="description" class="form-control"
+                                   th:value="${t.description}" required
+                                   style="background: #fff !important; color: #000 !important; border: 1px solid #dee2e6 !important;">
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Anulează</button>
+                        <button type="submit" class="btn btn-warning fw-bold">Salvează Modificările</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header modal-delete-header">
+                <h5 class="modal-title">⚠️ Confirmare Ștergere</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <p class="fs-5 text-dark">Ești sigură că vrei să ștergi acest task?</p>
+            </div>
+            <div class="modal-footer bg-light">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Anulează</button>
+                <form id="deleteForm" method="post" th:action="@{/member/todo/delete}">
+                    <input type="hidden" name="todoId" id="deleteTodoId">
+                    <input type="hidden" name="memberId" id="deleteMemberId">
+                    <button class="btn btn-danger fw-bold">Șterge Task</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function confirmDelete(button) {
+        document.getElementById("deleteTodoId").value = button.dataset.todoId;
+        document.getElementById("deleteMemberId").value = button.dataset.memberId;
+        new bootstrap.Modal(document.getElementById("deleteModal")).show();
+    }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - GymFlow</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .hero-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(25px);
+            border-radius: 30px;
+            padding: 50px;
+            box-shadow:
+                0 25px 70px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: slideDown 0.8s ease-out;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shine 4s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-box h1 {
+            color: white;
+            font-weight: 800;
+            font-size: 3rem;
+            text-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-box p {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 1.3rem;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title {
+            color: white;
+            font-weight: 800;
+            font-size: 2rem;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            margin-bottom: 25px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .pink-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: none;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            position: relative;
+            animation: cardSlideUp 0.6s ease-out backwards;
+        }
+
+        @keyframes cardSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .pink-card:nth-child(1) { animation-delay: 0.1s; }
+        .pink-card:nth-child(2) { animation-delay: 0.2s; }
+        .pink-card:nth-child(3) { animation-delay: 0.3s; }
+        .pink-card:nth-child(4) { animation-delay: 0.4s; }
+        .pink-card:nth-child(5) { animation-delay: 0.5s; }
+        .pink-card:nth-child(6) { animation-delay: 0.6s; }
+
+        .pink-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .pink-card:hover::before {
+            left: 100%;
+        }
+
+        .pink-card:hover {
+            transform: translateY(-15px) scale(1.03);
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.4);
+        }
+
+        .pink-card h5 {
+            color: #667eea;
+            font-weight: 800;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .pink-card p {
+            color: #6b7280;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .pink-card ul li {
+            color: #374151;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .btn-pink {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50px;
+            padding: 12px 28px;
+            border: none;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-pink::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+
+        .btn-pink:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-pink:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6);
+            color: white;
+        }
+
+        .btn-pink:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .equipment-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 35px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.8s ease-out;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .equipment-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(118, 75, 162, 0.3);
+        }
+
+        .equipment-card h5 {
+            color: #667eea;
+            font-weight: 800;
+            font-size: 1.6rem;
+        }
+
+        .alert-warning {
+            background: rgba(251, 191, 36, 0.2);
+            border: 2px solid rgba(251, 191, 36, 0.5);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            color: #92400e;
+            font-weight: 600;
+            padding: 20px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        /* Floating elements animation */
+        body::before {
+            content: '💪';
+            position: fixed;
+            font-size: 3rem;
+            top: 10%;
+            left: 5%;
+            animation: float1 6s ease-in-out infinite;
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        body::after {
+            content: '🏋️';
+            position: fixed;
+            font-size: 3rem;
+            bottom: 15%;
+            right: 8%;
+            animation: float2 7s ease-in-out infinite;
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes float1 {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(10deg); }
+        }
+
+        @keyframes float2 {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-40px) rotate(-10deg); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{navbar :: navbar(member=${member})}"></div>
+
+<div class="container py-5">
+
+    <div class="hero-box mx-auto mb-5">
+        <h1>💪 Bun venit în GymFlow!</h1>
+        <p>Pregătește-te pentru motivație, energie și progres!</p>
+    </div>
+
+    <!-- Clase Disponibile -->
+    <h3 class="section-title">🔥 Clase Disponibile Azi</h3>
+
+    <div th:if="${classes == null or classes.isEmpty()}" class="alert alert-warning">
+        ⏰ Momentan nu există clase programate. Reveniți mai târziu!
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
+        <div class="col" th:each="c : ${classes}">
+            <div class="card pink-card h-100 p-4 shadow">
+                <h5 th:text="${c.title}">Titlu Clasă</h5>
+                <p th:text="${c.description}">Descriere clasă</p>
+
+                <ul class="list-unstyled mb-3">
+                    <li><strong>👤 Trainer:</strong> <span th:text="${c.trainer}"></span></li>
+                    <li><strong>📍 Locație:</strong> <span th:text="${c.room}"></span></li>
+                </ul>
+
+                <a th:href="@{/member/booking(classId=${c.id})}"
+                   class="btn btn-pink mt-auto w-100">
+                    ✨ Rezervă Locul
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card spre echipamente -->
+<!--    <div class="row">-->
+<!--        <div class="col-12">-->
+<!--            <div class="equipment-card d-flex justify-content-between align-items-center flex-wrap">-->
+<!--                <div>-->
+<!--                    <h5 class="mb-2">🔧 Starea Echipamentelor</h5>-->
+<!--                    <p class="text-muted mb-0">Verifică și raportează problemele</p>-->
+<!--                </div>-->
+<!--                <a th:href="@{/equipment}" class="btn btn-pink mt-3 mt-md-0">-->
+<!--                    Vezi Detalii →-->
+<!--                </a>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
